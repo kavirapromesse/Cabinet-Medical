@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+
+{% if profil and profil.est_medecin %}
+{# ===== ACCUEIL MEDECIN ===== #}
+<div class="home-hero">
+    <h1>Bonjour {{ medecin.nom_complet }}</h1>
+    <p>Bienvenue dans votre espace medecin.</p>
+</div>
+
+<div class="home-cards">
+    <a href="{% url 'patients:patient_list' %}" class="home-card card-patients">
+        <div class="home-card-icon">👤</div>
+        <h2>Patients</h2>
+        <p>Gerer les dossiers patients</p>
+    </a>
+    <a href="{% url 'medecins:medecin_agenda' medecin.pk %}" class="home-card card-rdv">
+        <div class="home-card-icon">📅</div>
+        <h2>Mon Agenda</h2>
+        <p>Voir mon planning de la semaine</p>
+    </a>
+    <a href="{% url 'rendez_vous:rendezvous_list' %}" class="home-card card-medecins">
+        <div class="home-card-icon">🕐</div>
+        <h2>Rendez-vous</h2>
+        <p>Tous les rendez-vous</p>
+    </a>
+    <a href="{% url 'ordonnances:ordonnance_create' %}" class="home-card card-ordonnances">
+        <div class="home-card-icon">📋</div>
+        <h2>Nouvelle Ordonnance</h2>
+        <p>Creer une prescription</p>
+    </a>
+</div>
+
+{% if rdv_aujourdhui %}
+<div class="section">
+    <h2>Rendez-vous du jour</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Heure</th>
+                <th>Patient</th>
+                <th>Motif</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rdv in rdv_aujourdhui %}
+            <tr>
+                <td>{{ rdv.heure|time:"H:i" }}</td>
+                <td>{{ rdv.patient.nom_complet }}</td>
+                <td>{{ rdv.motif|truncatewords:6 }}</td>
+                <td><span class="statut statut-{{ rdv.statut }}">{{ rdv.get_statut_display }}</span></td>
+                <td>
+                    <a href="{% url 'rendez_vous:rendezvous_detail' rdv.pk %}" class="btn btn-small btn-info">Voir</a>
+                    <a href="{% url 'patients:patient_detail' rdv.patient.pk %}" class="btn btn-small btn-secondary">Dossier</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="section">
+    <p class="empty-message">Aucun rendez-vous aujourd'hui.</p>
+</div>
+{% endif %}
+
+{% elif profil and profil.est_patient %}
+{# ===== ACCUEIL PATIENT ===== #}
+<div class="home-hero">
+    <h1>Bonjour {{ patient.nom_complet }}</h1>
+    <p>Bienvenue dans votre espace patient.</p>
+</div>
+
+<div class="home-cards">
+    <a href="{% url 'comptes:mon_profil' %}" class="home-card card-patients">
+        <div class="home-card-icon">👤</div>
+        <h2>Mon Profil</h2>
+        <p>Voir mes informations</p>
+    </a>
+    <a href="{% url 'rendez_vous:rendezvous_create' %}" class="home-card card-rdv">
+        <div class="home-card-icon">📅</div>
+        <h2>Prendre RDV</h2>
+        <p>Planifier un rendez-vous</p>
+    </a>
+    <a href="{% url 'rendez_vous:rendezvous_list' %}" class="home-card card-medecins">
+        <div class="home-card-icon">🕐</div>
+        <h2>Mes RDV</h2>
+        <p>Voir mes rendez-vous</p>
+    </a>
+    <a href="{% url 'ordonnances:ordonnance_list' %}" class="home-card card-ordonnances">
+        <div class="home-card-icon">📋</div>
+        <h2>Mes Ordonnances</h2>
+        <p>Consulter et telecharger</p>
+    </a>
+</div>
+
+{% if rdv_prochains %}
+<div class="section">
+    <h2>Mes prochains rendez-vous</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Heure</th>
+                <th>Medecin</th>
+                <th>Motif</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rdv in rdv_prochains %}
+            <tr>
+                <td>{{ rdv.date|date:"d/m/Y" }}</td>
+                <td>{{ rdv.heure|time:"H:i" }}</td>
+                <td>{{ rdv.medecin.nom_complet }}</td>
+                <td>{{ rdv.motif|truncatewords:6 }}</td>
+                <td><span class="statut statut-{{ rdv.statut }}">{{ rdv.get_statut_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if ordonnances_recentes %}
+<div class="section">
+    <h2>Dernieres ordonnances</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Medecin</th>
+                <th>Diagnostic</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ordo in ordonnances_recentes %}
+            <tr>
+                <td>{{ ordo.date_creation|date:"d/m/Y" }}</td>
+                <td>{{ ordo.medecin.nom_complet }}</td>
+                <td>{{ ordo.diagnostic|truncatewords:6 }}</td>
+                <td>
+                    <a href="{% url 'ordonnances:ordonnance_detail' ordo.pk %}" class="btn btn-small btn-info">Voir</a>
+                    <a href="{% url 'ordonnances:ordonnance_pdf' ordo.pk %}" class="btn btn-small btn-secondary">PDF</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% else %}
+{# ===== ACCUEIL ADMIN ===== #}
+<div class="home-hero">
+    <h1>Administration du Cabinet Medical</h1>
+    <p>Bienvenue {{ user.username }}.</p>
+</div>
+
+<div class="home-cards">
+    <a href="{% url 'patients:patient_list' %}" class="home-card card-patients">
+        <div class="home-card-icon">👤</div>
+        <h2>Patients</h2>
+        <p>Gerer les patients</p>
+    </a>
+    <a href="{% url 'medecins:medecin_list' %}" class="home-card card-medecins">
+        <div class="home-card-icon">🩺</div>
+        <h2>Medecins</h2>
+        <p>Gerer les medecins</p>
+    </a>
+    <a href="{% url 'rendez_vous:rendezvous_list' %}" class="home-card card-rdv">
+        <div class="home-card-icon">📅</div>
+        <h2>Rendez-vous</h2>
+        <p>Voir tous les RDV</p>
+    </a>
+    <a href="{% url 'ordonnances:ordonnance_list' %}" class="home-card card-ordonnances">
+        <div class="home-card-icon">📋</div>
+        <h2>Ordonnances</h2>
+        <p>Toutes les ordonnances</p>
+    </a>
+</div>
+
+<div class="home-quick-actions">
+    <h2>Actions rapides</h2>
+    <div class="quick-actions-grid">
+        <a href="{% url 'patients:patient_create' %}" class="btn btn-primary">+ Nouveau Patient</a>
+        <a href="{% url 'medecins:medecin_create' %}" class="btn btn-primary">+ Nouveau Medecin</a>
+        <a href="{% url 'rendez_vous:rendezvous_create' %}" class="btn btn-primary">+ Nouveau RDV</a>
+        <a href="{% url 'ordonnances:ordonnance_create' %}" class="btn btn-primary">+ Nouvelle Ordonnance</a>
+        <a href="/admin/" class="btn btn-warning">Administration Django</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

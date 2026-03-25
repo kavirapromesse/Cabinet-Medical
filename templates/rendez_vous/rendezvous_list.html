@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Rendez-vous{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if est_medecin %}Tous les rendez-vous{% else %}Mes rendez-vous{% endif %}</h1>
+    <a href="{% url 'rendez_vous:rendezvous_create' %}" class="btn btn-primary">+ Nouveau RDV</a>
+</div>
+
+<div class="filter-bar">
+    <span>Filtrer :</span>
+    <a href="{% url 'rendez_vous:rendezvous_list' %}" class="btn btn-small {% if not statut_filtre %}btn-primary{% else %}btn-light{% endif %}">Tous</a>
+    {% for code, libelle in statuts %}
+        <a href="?statut={{ code }}" class="btn btn-small {% if statut_filtre == code %}btn-primary{% else %}btn-light{% endif %}">{{ libelle }}</a>
+    {% endfor %}
+</div>
+
+{% if rendez_vous_list %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Date</th><th>Heure</th><th>Patient</th><th>Medecin</th><th>Motif</th><th>Statut</th><th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for rdv in rendez_vous_list %}
+        <tr>
+            <td>{{ rdv.date|date:"d/m/Y" }}</td>
+            <td>{{ rdv.heure|time:"H:i" }}</td>
+            <td>{{ rdv.patient }}</td>
+            <td>{{ rdv.medecin.nom_complet }}</td>
+            <td>{{ rdv.motif|truncatewords:6 }}</td>
+            <td><span class="statut statut-{{ rdv.statut }}">{{ rdv.get_statut_display }}</span></td>
+            <td class="actions">
+                <a href="{% url 'rendez_vous:rendezvous_detail' rdv.pk %}" class="btn btn-small btn-info">Voir</a>
+                {% if est_medecin %}
+                <a href="{% url 'rendez_vous:rendezvous_update' rdv.pk %}" class="btn btn-small btn-warning">Modifier</a>
+                <a href="{% url 'rendez_vous:rendezvous_delete' rdv.pk %}" class="btn btn-small btn-danger">Annuler</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if statut_filtre %}&statut={{ statut_filtre }}{% endif %}">Precedent</a>{% endif %}
+    <span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if statut_filtre %}&statut={{ statut_filtre }}{% endif %}">Suivant</a>{% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<p class="empty-message">Aucun rendez-vous trouve.</p>
+{% endif %}
+{% endblock %}

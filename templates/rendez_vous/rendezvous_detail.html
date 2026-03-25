@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}RDV du {{ rdv.date|date:"d/m/Y" }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Rendez-vous</h1>
+    {% if est_medecin %}
+    <div>
+        <a href="{% url 'rendez_vous:rendezvous_update' rdv.pk %}" class="btn btn-warning">Modifier</a>
+        <a href="{% url 'rendez_vous:rendezvous_delete' rdv.pk %}" class="btn btn-danger">Annuler</a>
+    </div>
+    {% endif %}
+</div>
+<div class="detail-grid">
+    <div class="detail-card">
+        <h2>Informations</h2>
+        <div class="detail-row"><span class="label">Date :</span><span class="value">{{ rdv.date|date:"d/m/Y" }}</span></div>
+        <div class="detail-row"><span class="label">Heure :</span><span class="value">{{ rdv.heure|time:"H:i" }}</span></div>
+        <div class="detail-row"><span class="label">Duree :</span><span class="value">{{ rdv.duree_minutes }} min</span></div>
+        <div class="detail-row"><span class="label">Statut :</span><span class="value"><span class="statut statut-{{ rdv.statut }}">{{ rdv.get_statut_display }}</span></span></div>
+    </div>
+    <div class="detail-card">
+        <h2>Patient</h2>
+        <div class="detail-row"><span class="label">Nom :</span><span class="value"><a href="{% url 'patients:patient_detail' rdv.patient.pk %}">{{ rdv.patient.nom_complet }}</a></span></div>
+        <div class="detail-row"><span class="label">Telephone :</span><span class="value">{{ rdv.patient.telephone }}</span></div>
+    </div>
+    <div class="detail-card">
+        <h2>Medecin</h2>
+        <div class="detail-row"><span class="label">Nom :</span><span class="value"><a href="{% url 'medecins:medecin_detail' rdv.medecin.pk %}">{{ rdv.medecin.nom_complet }}</a></span></div>
+        <div class="detail-row"><span class="label">Specialite :</span><span class="value">{{ rdv.medecin.specialite|default:"Generaliste" }}</span></div>
+    </div>
+    <div class="detail-card full-width">
+        <h2>Motif</h2>
+        <p>{{ rdv.motif }}</p>
+    </div>
+    {% if rdv.notes %}
+    <div class="detail-card full-width">
+        <h2>Notes</h2>
+        <p>{{ rdv.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+<div class="actions-bar">
+    <a href="{% url 'rendez_vous:rendezvous_list' %}" class="btn btn-light">Retour</a>
+    {% if est_medecin %}
+    <a href="{% url 'ordonnances:ordonnance_create' %}?patient={{ rdv.patient.pk }}&medecin={{ rdv.medecin.pk }}" class="btn btn-primary">Creer une ordonnance</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer {{ patient }}{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Supprimer un patient</h1></div>
+<div class="confirm-delete">
+    <p>Etes-vous sur de vouloir supprimer <strong>{{ patient.nom_complet }}</strong> ?</p>
+    <p class="warning">Cette action est irreversible.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+            <a href="{% url 'patients:patient_detail' patient.pk %}" class="btn btn-light">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

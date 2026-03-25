@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Patients{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if est_admin %}Tous les patients{% else %}Mes patients{% endif %}</h1>
+    {% if est_medecin %}
+    <a href="{% url 'patients:patient_create' %}" class="btn btn-primary">+ Nouveau Patient</a>
+    {% endif %}
+</div>
+
+{% if est_medecin or est_admin %}
+<form method="get" class="search-form">
+    <input type="text" name="recherche" value="{{ recherche }}" placeholder="Rechercher (nom, prenom)...">
+    <button type="submit" class="btn btn-secondary">Rechercher</button>
+    {% if recherche %}
+        <a href="{% url 'patients:patient_list' %}" class="btn btn-light">Effacer</a>
+    {% endif %}
+</form>
+{% endif %}
+
+{% if patients %}
+<table class="table">
+    <thead>
+        <tr><th>Nom</th><th>Prenom</th><th>Telephone</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for patient in patients %}
+        <tr>
+            <td>{{ patient.nom|upper }}</td>
+            <td>{{ patient.prenom }}</td>
+            <td>{{ patient.telephone }}</td>
+            <td class="actions">
+                <a href="{% url 'patients:patient_detail' patient.pk %}" class="btn btn-small btn-info">Voir</a>
+                {% if est_medecin or est_admin %}
+                <a href="{% url 'patients:patient_update' patient.pk %}" class="btn btn-small btn-warning">Modifier</a>
+                {% endif %}
+                {% if est_admin %}
+                <a href="{% url 'patients:patient_delete' patient.pk %}" class="btn btn-small btn-danger">Supprimer</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-message">Aucun patient.</p>
+{% endif %}
+{% endblock %}

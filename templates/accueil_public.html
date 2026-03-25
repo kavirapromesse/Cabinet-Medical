@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabinet Medical</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="{% url 'accueil_public' %}" class="logo">
+                <span class="logo-icon">⚕</span>
+                <span class="logo-text">Cabinet Medical</span>
+            </a>
+            <nav class="nav">
+                <a href="{% url 'accueil_public' %}" class="nav-link">Accueil</a>
+                <a href="{% url 'comptes:connexion' %}" class="nav-link">Connexion</a>
+                <a href="{% url 'comptes:inscription' %}" class="nav-link">Inscription Patient</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="home-hero">
+            <h1>Cabinet Medical</h1>
+            <p>Votre sante est notre priorite. Prenez rendez-vous en ligne facilement.</p>
+        </div>
+
+        <div class="public-section">
+            <h2>Nos services</h2>
+            <div class="home-cards">
+                <div class="home-card card-patients">
+                    <div class="home-card-icon">🏥</div>
+                    <h3>Consultations</h3>
+                    <p>Consultations generales et specialisees avec nos medecins qualifies.</p>
+                </div>
+                <div class="home-card card-medecins">
+                    <div class="home-card-icon">🩺</div>
+                    <h3>Equipe medicale</h3>
+                    <p>Une equipe de medecins specialistes a votre ecoute.</p>
+                </div>
+                <div class="home-card card-rdv">
+                    <div class="home-card-icon">📅</div>
+                    <h3>RDV en ligne</h3>
+                    <p>Prenez rendez-vous en ligne 24h/24 depuis votre espace patient.</p>
+                </div>
+                <div class="home-card card-ordonnances">
+                    <div class="home-card-icon">📋</div>
+                    <h3>Ordonnances</h3>
+                    <p>Retrouvez vos ordonnances en ligne et telechargez-les en PDF.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="public-section">
+            <h2>Informations pratiques</h2>
+            <div class="detail-grid">
+                <div class="detail-card">
+                    <h3>Horaires d'ouverture</h3>
+                    <div class="detail-row">
+                        <span class="label">Lundi - Vendredi :</span>
+                        <span class="value">08h00 - 19h00</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Samedi :</span>
+                        <span class="value">09h00 - 13h00</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Dimanche :</span>
+                        <span class="value">Ferme</span>
+                    </div>
+                </div>
+                <div class="detail-card">
+                    <h3>Contact</h3>
+                    <div class="detail-row">
+                        <span class="label">Adresse :</span>
+                        <span class="value">123 Avenue des écoles, Goma</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Telephone :</span>
+                        <span class="value">0815785633</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Email :</span>
+                        <span class="value">promessekavira@gmail.com</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="public-actions">
+            <h2>Commencer maintenant</h2>
+            <p>Inscrivez-vous pour prendre rendez-vous et acceder a vos documents medicaux.</p>
+            <div class="quick-actions-grid">
+                <a href="{% url 'comptes:inscription' %}" class="btn btn-primary btn-large">S'inscrire (Patient)</a>
+                <a href="{% url 'comptes:connexion' %}" class="btn btn-light btn-large">Se connecter</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Cabinet Medical - 123 Rue de la Sante, 75000 Paris - Tel: 01 23 45 67 89</p>
+    </footer>
+</body>
+</html>

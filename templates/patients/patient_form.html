@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>{{ titre }}</h1></div>
+<form method="post" class="form">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="alert alert-error">
+        <ul>
+            {% for field in form %}{% for error in field.errors %}<li>{{ field.label }} : {{ error }}</li>{% endfor %}{% endfor %}
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <fieldset>
+        <legend>Compte de connexion du patient</legend>
+        <div class="form-group">
+            <label for="id_nom_utilisateur">Nom d'utilisateur *</label>
+            {{ form.nom_utilisateur }}
+            {% if form.nom_utilisateur.help_text %}
+            <small class="help-text">{{ form.nom_utilisateur.help_text }}</small>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_mot_de_passe">Mot de passe {% if not form.instance.pk %}*{% endif %}</label>
+            {{ form.mot_de_passe }}
+            {% if form.mot_de_passe.help_text %}
+            <small class="help-text">{{ form.mot_de_passe.help_text }}</small>
+            {% endif %}
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Informations du patient</legend>
+        {% for field in form %}
+            {% if field.name != 'nom_utilisateur' and field.name != 'mot_de_passe' %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+            </div>
+            {% endif %}
+        {% endfor %}
+    </fieldset>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <a href="{% url 'patients:patient_list' %}" class="btn btn-light">Annuler</a>
+    </div>
+</form>
+{% endblock %}

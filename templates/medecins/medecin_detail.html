@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ medecin.nom_complet }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ medecin.nom_complet }}</h1>
+    <div>
+        <a href="{% url 'medecins:medecin_agenda' medecin.pk %}" class="btn btn-secondary">Agenda</a>
+        {% if request.user.is_superuser %}
+        <a href="{% url 'medecins:medecin_update' medecin.pk %}" class="btn btn-warning">Modifier</a>
+        <a href="{% url 'medecins:medecin_delete' medecin.pk %}" class="btn btn-danger">Supprimer</a>
+        {% endif %}
+    </div>
+</div>
+<div class="detail-grid">
+    <div class="detail-card">
+        <h2>Informations</h2>
+        <div class="detail-row"><span class="label">Nom :</span><span class="value">{{ medecin.nom|upper }}</span></div>
+        <div class="detail-row"><span class="label">Prenom :</span><span class="value">{{ medecin.prenom }}</span></div>
+        <div class="detail-row"><span class="label">Specialite :</span><span class="value">{{ medecin.specialite|default:"Generaliste" }}</span></div>
+        <div class="detail-row"><span class="label">Telephone :</span><span class="value">{{ medecin.telephone }}</span></div>
+        <div class="detail-row"><span class="label">Email :</span><span class="value">{{ medecin.email }}</span></div>
+        <div class="detail-row"><span class="label">Statut :</span><span class="value">{% if medecin.actif %}<span class="badge badge-success">Actif</span>{% else %}<span class="badge badge-danger">Inactif</span>{% endif %}</span></div>
+    </div>
+    {% if nom_utilisateur %}
+    <div class="detail-card">
+        <h2>Compte</h2>
+        <div class="detail-row"><span class="label">Identifiant :</span><span class="value">{{ nom_utilisateur }}</span></div>
+    </div>
+    {% endif %}
+</div>
+<div class="actions-bar">
+    <a href="{% url 'medecins:medecin_list' %}" class="btn btn-light">Retour</a>
+</div>
+{% endblock %}

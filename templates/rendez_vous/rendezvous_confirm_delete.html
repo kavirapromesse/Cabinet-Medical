@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Annuler le RDV{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Annuler un rendez-vous</h1></div>
+<div class="confirm-delete">
+    <p>Supprimer ce rendez-vous ?</p>
+    <ul>
+        <li><strong>Patient :</strong> {{ rdv.patient.nom_complet }}</li>
+        <li><strong>Medecin :</strong> {{ rdv.medecin.nom_complet }}</li>
+        <li><strong>Date :</strong> {{ rdv.date|date:"d/m/Y" }} a {{ rdv.heure|time:"H:i" }}</li>
+    </ul>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Confirmer</button>
+            <a href="{% url 'rendez_vous:rendezvous_detail' rdv.pk %}" class="btn btn-light">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

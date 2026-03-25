@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Agenda - {{ medecin.nom_complet }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Agenda de {{ medecin.nom_complet }}</h1>
+    <a href="{% url 'rendez_vous:rendezvous_create' %}?medecin={{ medecin.pk }}" class="btn btn-primary">+ Nouveau RDV</a>
+</div>
+
+<div class="agenda-nav">
+    <a href="?date={{ semaine_precedente }}" class="btn btn-light">Semaine precedente</a>
+    <span class="agenda-period">{{ lundi|date:"d/m/Y" }} -- {{ dimanche|date:"d/m/Y" }}</span>
+    <a href="?date={{ semaine_suivante }}" class="btn btn-light">Semaine suivante</a>
+</div>
+
+<div class="agenda-grid">
+    {% for jour in jours_semaine %}
+    <div class="agenda-day {% if jour.est_aujourdhui %}agenda-today{% endif %}">
+        <div class="agenda-day-header">
+            <strong>{{ jour.nom }}</strong>
+            <span>{{ jour.date|date:"d/m" }}</span>
+        </div>
+        <div class="agenda-day-content">
+            {% if jour.rendez_vous %}
+                {% for rdv in jour.rendez_vous %}
+                <div class="agenda-rdv statut-bg-{{ rdv.statut }}">
+                    <span class="agenda-rdv-time">{{ rdv.heure|time:"H:i" }}</span>
+                    <span class="agenda-rdv-patient">{{ rdv.patient.nom_complet }}</span>
+                    <span class="agenda-rdv-motif">{{ rdv.motif|truncatewords:4 }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="agenda-empty">Aucun RDV</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="actions-bar">
+    <a href="{% url 'medecins:medecin_detail' medecin.pk %}" class="btn btn-light">Retour au profil</a>
+</div>
+{% endblock %}

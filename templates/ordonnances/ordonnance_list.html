@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Ordonnances{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if est_medecin %}Toutes les ordonnances{% else %}Mes ordonnances{% endif %}</h1>
+    {% if est_medecin %}
+    <a href="{% url 'ordonnances:ordonnance_create' %}" class="btn btn-primary">+ Nouvelle Ordonnance</a>
+    {% endif %}
+</div>
+
+{% if ordonnances %}
+<table class="table">
+    <thead>
+        <tr><th>N</th><th>Date</th><th>Patient</th><th>Medecin</th><th>Diagnostic</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for ordo in ordonnances %}
+        <tr>
+            <td>{{ ordo.pk }}</td>
+            <td>{{ ordo.date_creation|date:"d/m/Y" }}</td>
+            <td>{{ ordo.patient }}</td>
+            <td>{{ ordo.medecin.nom_complet }}</td>
+            <td>{{ ordo.diagnostic|truncatewords:8 }}</td>
+            <td class="actions">
+                <a href="{% url 'ordonnances:ordonnance_detail' ordo.pk %}" class="btn btn-small btn-info">Voir</a>
+                <a href="{% url 'ordonnances:ordonnance_pdf' ordo.pk %}" class="btn btn-small btn-secondary">PDF</a>
+                {% if est_medecin %}
+                <a href="{% url 'ordonnances:ordonnance_update' ordo.pk %}" class="btn btn-small btn-warning">Modifier</a>
+                <a href="{% url 'ordonnances:ordonnance_delete' ordo.pk %}" class="btn btn-small btn-danger">Supprimer</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Precedent</a>{% endif %}
+    <span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Suivant</a>{% endif %}
+</div>
+{% endif %}
+{% else %}
+<p class="empty-message">Aucune ordonnance.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ patient }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ patient.nom_complet }}</h1>
+    <div>
+        {% if est_medecin or est_admin %}
+        <a href="{% url 'patients:patient_update' patient.pk %}" class="btn btn-warning">Modifier</a>
+        {% endif %}
+        {% if est_admin %}
+        <a href="{% url 'patients:patient_delete' patient.pk %}" class="btn btn-danger">Supprimer</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-card">
+        <h2>Identite</h2>
+        <div class="detail-row"><span class="label">Nom :</span><span class="value">{{ patient.nom|upper }}</span></div>
+        <div class="detail-row"><span class="label">Prenom :</span><span class="value">{{ patient.prenom }}</span></div>
+        <div class="detail-row"><span class="label">Naissance :</span><span class="value">{{ patient.date_naissance|date:"d/m/Y" }}</span></div>
+        <div class="detail-row"><span class="label">Sexe :</span><span class="value">{{ patient.get_sexe_display }}</span></div>
+    </div>
+    <div class="detail-card">
+        <h2>Contact</h2>
+        <div class="detail-row"><span class="label">Telephone :</span><span class="value">{{ patient.telephone }}</span></div>
+        <div class="detail-row"><span class="label">Email :</span><span class="value">{{ patient.email|default:"--" }}</span></div>
+        <div class="detail-row"><span class="label">Adresse :</span><span class="value">{{ patient.adresse }}</span></div>
+    </div>
+    <div class="detail-card">
+        <h2>Medical</h2>
+        <div class="detail-row"><span class="label">N SS :</span><span class="value">{{ patient.numero_securite_sociale }}</span></div>
+        <div class="detail-row"><span class="label">Groupe sanguin :</span><span class="value">{{ patient.get_groupe_sanguin_display|default:"--" }}</span></div>
+        <div class="detail-row"><span class="label">Allergies :</span><span class="value">{{ patient.allergies|default:"Aucune" }}</span></div>
+        <div class="detail-row"><span class="label">Antecedents :</span><span class="value">{{ patient.antecedents|default:"Aucun" }}</span></div>
+    </div>
+    {% if nom_utilisateur_patient %}
+    <div class="detail-card">
+        <h2>Compte de connexion</h2>
+        <div class="detail-row"><span class="label">Identifiant :</span><span class="value">{{ nom_utilisateur_patient }}</span></div>
+    </div>
+    {% endif %}
+</div>
+
+{% if rendez_vous %}
+<div class="section">
+    <h2>Rendez-vous</h2>
+    <table class="table">
+        <thead><tr><th>Date</th><th>Heure</th><th>Motif</th><th>Statut</th></tr></thead>
+        <tbody>
+            {% for rdv in rendez_vous %}
+            <tr>
+                <td>{{ rdv.date|date:"d/m/Y" }}</td>
+                <td>{{ rdv.heure|time:"H:i" }}</td>
+                <td>{{ rdv.motif|truncatewords:8 }}</td>
+                <td><span class="statut statut-{{ rdv.statut }}">{{ rdv.get_statut_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if ordonnances %}
+<div class="section">
+    <h2>Ordonnances</h2>
+    <table class="table">
+        <thead><tr><th>Date</th><th>Diagnostic</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for ordo in ordonnances %}
+            <tr>
+                <td>{{ ordo.date_creation|date:"d/m/Y" }}</td>
+                <td>{{ ordo.diagnostic|truncatewords:8 }}</td>
+                <td>
+                    <a href="{% url 'ordonnances:ordonnance_detail' ordo.pk %}" class="btn btn-small btn-info">Voir</a>
+                    <a href="{% url 'ordonnances:ordonnance_pdf' ordo.pk %}" class="btn btn-small btn-secondary">PDF</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="actions-bar">
+    <a href="{% url 'patients:patient_list' %}" class="btn btn-light">Retour</a>
+    {% if est_medecin %}
+    <a href="{% url 'rendez_vous:rendezvous_create' %}?patient={{ patient.pk }}" class="btn btn-primary">Planifier un RDV</a>
+    <a href="{% url 'ordonnances:ordonnance_create' %}?patient={{ patient.pk }}" class="btn btn-primary">Creer ordonnance</a>
+    {% endif %}
+</div>
+{% endblock %}

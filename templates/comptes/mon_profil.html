@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Mon Profil</h1>
+    <a href="{% url 'comptes:modifier_mot_de_passe' %}" class="btn btn-warning">Modifier le mot de passe</a>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-card">
+        <h2>Informations du compte</h2>
+        <div class="detail-row">
+            <span class="label">Utilisateur :</span>
+            <span class="value">{{ user.username }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">Nom :</span>
+            <span class="value">{{ user.last_name|upper }} {{ user.first_name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">Email :</span>
+            <span class="value">{{ user.email }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">Role :</span>
+            <span class="value">
+                {% if profil %}
+                    <span class="badge {% if profil.est_medecin %}badge-success{% else %}badge-info{% endif %}">
+                        {{ profil.get_role_display }}
+                    </span>
+                {% elif user.is_superuser %}
+                    <span class="badge badge-danger-solid">Administrateur</span>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    {% if patient %}
+    <div class="detail-card">
+        <h2>Mon dossier patient</h2>
+        <div class="detail-row">
+            <span class="label">Date de naissance :</span>
+            <span class="value">{{ patient.date_naissance|date:"d/m/Y" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">Telephone :</span>
+            <span class="value">{{ patient.telephone }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">N SS :</span>
+            <span class="value">{{ patient.numero_securite_sociale }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">Groupe sanguin :</span>
+            <span class="value">{{ patient.get_groupe_sanguin_display|default:"Non renseigne" }}</span>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if medecin %}
+    <div class="detail-card">
+        <h2>Mon profil medecin</h2>
+        <div class="detail-row">
+            <span class="label">Specialite :</span>
+            <span class="value">{{ medecin.specialite|default:"Medecin generaliste" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">N RPPS :</span>
+            <span class="value">{{ medecin.numero_rpps }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">Telephone :</span>
+            <span class="value">{{ medecin.telephone }}</span>
+        </div>
+        <a href="{% url 'medecins:medecin_agenda' medecin.pk %}" class="btn btn-secondary" style="margin-top:10px;">Voir mon agenda</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if rendez_vous %}
+<div class="section">
+    <h2>Mes derniers rendez-vous</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Heure</th>
+                {% if patient %}<th>Medecin</th>{% endif %}
+                {% if medecin %}<th>Patient</th>{% endif %}
+                <th>Motif</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rdv in rendez_vous %}
+            <tr>
+                <td>{{ rdv.date|date:"d/m/Y" }}</td>
+                <td>{{ rdv.heure|time:"H:i" }}</td>
+                {% if patient %}<td>{{ rdv.medecin.nom_complet }}</td>{% endif %}
+                {% if medecin %}<td>{{ rdv.patient }}</td>{% endif %}
+                <td>{{ rdv.motif|truncatewords:6 }}</td>
+                <td><span class="statut statut-{{ rdv.statut }}">{{ rdv.get_statut_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if ordonnances %}
+<div class="section">
+    <h2>Mes ordonnances</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Medecin</th>
+                <th>Diagnostic</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ordo in ordonnances %}
+            <tr>
+                <td>{{ ordo.date_creation|date:"d/m/Y" }}</td>
+                <td>{{ ordo.medecin.nom_complet }}</td>
+                <td>{{ ordo.diagnostic|truncatewords:8 }}</td>
+                <td>
+                    <a href="{% url 'ordonnances:ordonnance_detail' ordo.pk %}" class="btn btn-small btn-info">Voir</a>
+                    <a href="{% url 'ordonnances:ordonnance_pdf' ordo.pk %}" class="btn btn-small btn-secondary">PDF</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

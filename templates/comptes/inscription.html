@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription | Cabinet Medical</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #2c5f8a 0%, #1a3d5c 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 35px;
+            width: 520px;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .card-header .icon { font-size: 48px; display: block; margin-bottom: 10px; }
+        .card-header h1 { font-size: 22px; color: #2c3e50; margin-bottom: 5px; }
+        .card-header p { color: #7f8c8d; font-size: 14px; }
+
+        .section-title {
+            font-size: 15px;
+            color: #2c5f8a;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            outline: none;
+            border-color: #2c5f8a;
+            box-shadow: 0 0 0 3px rgba(44,95,138,0.12);
+        }
+        .field textarea { resize: vertical; }
+        .field .help { display: block; margin-top: 4px; font-size: 12px; color: #7f8c8d; }
+
+        .row { display: flex; gap: 15px; }
+        .row .field { flex: 1; }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            margin-bottom: 10px;
+        }
+        .btn-primary { background: #2c5f8a; color: white; }
+        .btn-primary:hover { background: #1a3d5c; }
+        .btn-light { background: #ecf0f1; color: #2d3436; border: 1px solid #bdc3c7; }
+        .btn-light:hover { background: #dfe6e9; }
+
+        .card-footer {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+            text-align: center;
+        }
+        .card-footer p { font-size: 13px; color: #7f8c8d; margin-bottom: 10px; }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .alert-error { background: #fadbd8; color: #c0392b; border-left: 4px solid #c0392b; }
+        .alert-success { background: #d5f5e3; color: #27ae60; border-left: 4px solid #27ae60; }
+        .alert ul { margin: 5px 0 0 15px; }
+
+        @media (max-width: 600px) {
+            .card { width: 100%; padding: 25px 20px; }
+            .row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-header">
+            <span class="icon">⚕</span>
+            <h1>Inscription Patient</h1>
+            <p>Creez votre compte pour acceder a vos informations</p>
+        </div>
+
+        {% if form.errors or form.non_field_errors %}
+        <div class="alert alert-error">
+            <ul>
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                {% for field in form %}{% for error in field.errors %}<li>{{ field.label }} : {{ error }}</li>{% endfor %}{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <h2 class="section-title">Informations de connexion</h2>
+
+            <div class="field">
+                <label for="id_nom_utilisateur">Nom d'utilisateur *</label>
+                <input type="text" name="nom_utilisateur" id="id_nom_utilisateur"
+                       value="{{ form.nom_utilisateur.value|default:'' }}" required>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label for="id_mot_de_passe">Mot de passe *</label>
+                    <input type="password" name="mot_de_passe" id="id_mot_de_passe" required>
+                    <small class="help">Minimum 8 caracteres.</small>
+                </div>
+                <div class="field">
+                    <label for="id_mot_de_passe_confirmation">Confirmer *</label>
+                    <input type="password" name="mot_de_passe_confirmation"
+                           id="id_mot_de_passe_confirmation" required>
+                </div>
+            </div>
+            <div class="field">
+                <label for="id_email">Email *</label>
+                <input type="email" name="email" id="id_email"
+                       value="{{ form.email.value|default:'' }}" required>
+            </div>
+
+            <h2 class="section-title">Informations personnelles</h2>
+
+            <div class="row">
+                <div class="field">
+                    <label for="id_nom">Nom *</label>
+                    <input type="text" name="nom" id="id_nom"
+                           value="{{ form.nom.value|default:'' }}" required>
+                </div>
+                <div class="field">
+                    <label for="id_prenom">Prenom *</label>
+                    <input type="text" name="prenom" id="id_prenom"
+                           value="{{ form.prenom.value|default:'' }}" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label for="id_date_naissance">Date de naissance *</label>
+                    <input type="date" name="date_naissance" id="id_date_naissance"
+                           value="{{ form.date_naissance.value|default:'' }}" required>
+                </div>
+                <div class="field">
+                    <label for="id_sexe">Sexe *</label>
+                    <select name="sexe" id="id_sexe" required>
+                        <option value="">-- Choisir --</option>
+                        <option value="M" {% if form.sexe.value == 'M' %}selected{% endif %}>Masculin</option>
+                        <option value="F" {% if form.sexe.value == 'F' %}selected{% endif %}>Feminin</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label for="id_telephone">Telephone *</label>
+                <input type="text" name="telephone" id="id_telephone"
+                       value="{{ form.telephone.value|default:'' }}" required>
+            </div>
+            <div class="field">
+                <label for="id_adresse">Adresse *</label>
+                <textarea name="adresse" id="id_adresse" rows="3" required>{{ form.adresse.value|default:'' }}</textarea>
+            </div>
+            <div class="field">
+                <label for="id_numero_securite_sociale">N de Securite Sociale *</label>
+                <input type="text" name="numero_securite_sociale" id="id_numero_securite_sociale"
+                       value="{{ form.numero_securite_sociale.value|default:'' }}" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">S'inscrire</button>
+        </form>
+
+        <div class="card-footer">
+            <p>Vous avez deja un compte ?</p>
+            <a href="{% url 'comptes:connexion' %}" class="btn btn-light">Se connecter</a>
+        </div>
+    </div>
+</body>
+</html>

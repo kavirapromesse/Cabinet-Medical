@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer ordonnance{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1>Supprimer une ordonnance</h1></div>
+<div class="confirm-delete">
+    <p>Supprimer l'ordonnance N{{ ordonnance.pk }} ?</p>
+    <ul>
+        <li><strong>Patient :</strong> {{ ordonnance.patient.nom_complet }}</li>
+        <li><strong>Medecin :</strong> {{ ordonnance.medecin.nom_complet }}</li>
+        <li><strong>Date :</strong> {{ ordonnance.date_creation|date:"d/m/Y" }}</li>
+    </ul>
+    <p class="warning">Cette action est irreversible.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Confirmer</button>
+            <a href="{% url 'ordonnances:ordonnance_detail' ordonnance.pk %}" class="btn btn-light">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

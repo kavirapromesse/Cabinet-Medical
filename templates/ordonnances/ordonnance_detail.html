@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Ordonnance N{{ ordonnance.pk }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Ordonnance N{{ ordonnance.pk }}</h1>
+    <div>
+        <a href="{% url 'ordonnances:ordonnance_pdf' ordonnance.pk %}" class="btn btn-primary">PDF</a>
+        {% if est_medecin %}
+        <a href="{% url 'ordonnances:ordonnance_update' ordonnance.pk %}" class="btn btn-warning">Modifier</a>
+        <a href="{% url 'ordonnances:ordonnance_delete' ordonnance.pk %}" class="btn btn-danger">Supprimer</a>
+        {% endif %}
+    </div>
+</div>
+<div class="detail-grid">
+    <div class="detail-card">
+        <h2>Informations</h2>
+        <div class="detail-row"><span class="label">Date :</span><span class="value">{{ ordonnance.date_creation|date:"d/m/Y H:i" }}</span></div>
+        <div class="detail-row"><span class="label">Patient :</span><span class="value"><a href="{% url 'patients:patient_detail' ordonnance.patient.pk %}">{{ ordonnance.patient.nom_complet }}</a></span></div>
+        <div class="detail-row"><span class="label">Medecin :</span><span class="value"><a href="{% url 'medecins:medecin_detail' ordonnance.medecin.pk %}">{{ ordonnance.medecin.nom_complet }}</a></span></div>
+    </div>
+    <div class="detail-card full-width">
+        <h2>Diagnostic</h2>
+        <p>{{ ordonnance.diagnostic }}</p>
+    </div>
+    <div class="detail-card full-width">
+        <h2>Prescription</h2>
+        {% if lignes %}
+        <table class="table">
+            <thead><tr><th>#</th><th>Medicament</th><th>Dosage</th><th>Posologie</th><th>Duree</th><th>Instructions</th></tr></thead>
+            <tbody>
+                {% for ligne in lignes %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ ligne.medicament }}</strong></td>
+                    <td>{{ ligne.dosage }}</td>
+                    <td>{{ ligne.posologie }}</td>
+                    <td>{{ ligne.duree }}</td>
+                    <td>{{ ligne.instructions|default:"--" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}<p>Aucune prescription.</p>{% endif %}
+    </div>
+    {% if ordonnance.notes %}
+    <div class="detail-card full-width">
+        <h2>Notes</h2>
+        <p>{{ ordonnance.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+<div class="actions-bar">
+    <a href="{% url 'ordonnances:ordonnance_list' %}" class="btn btn-light">Retour</a>
+    <a href="{% url 'ordonnances:ordonnance_pdf' ordonnance.pk %}" class="btn btn-secondary">Telecharger PDF</a>
+</div>
+{% endblock %}
